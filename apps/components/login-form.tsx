@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   BookOpen,
   Eye,
@@ -12,7 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { roleLabels, demoUsers, canAccessPath } from "@/lib/rbac";
+import { canAccessPath } from "@/lib/rbac";
 
 function waitLabel(retryAfterSeconds: number) {
   if (!Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) return "beberapa saat";
@@ -22,12 +21,17 @@ function waitLabel(retryAfterSeconds: number) {
 }
 
 export function LoginForm() {
-  const router = useRouter();
+  const [isNavigating, setIsNavigating] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const isPending = loading || isNavigating;
+
+  function navigateTo(path: string) {
+    window.location.assign(path);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,6 +41,7 @@ export function LoginForm() {
       return;
     }
     setLoading(true);
+    let authenticated = false;
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
@@ -61,14 +66,14 @@ export function LoginForm() {
       // tertinggal di formulir.
       setEmail("");
       setPassword("");
-      router.push(isSafe ? next : fallback);
-      router.refresh();
+      const destination = isSafe ? next : fallback;
+      authenticated = true;
+      setIsNavigating(true);
+      navigateTo(destination);
     } catch {
       setError("Tidak dapat menghubungi server. Periksa koneksi Anda.");
     } finally {
-      // Halaman masuk dipakai ulang setelah logout, jadi status memuat harus
-      // selalu dikembalikan agar formulir tidak terkunci.
-      setLoading(false);
+      if (!authenticated) setLoading(false);
     }
   }
 
@@ -245,8 +250,8 @@ export function LoginForm() {
                 </div>
               </div>
 
-              <Button type="submit" disabled={loading} className="h-11 w-full">
-                {loading ? (
+              <Button type="submit" disabled={isPending} className="h-11 w-full">
+                {isPending ? (
                   <>
                     <Loader2
                       aria-hidden="true"
@@ -259,30 +264,6 @@ export function LoginForm() {
                 )}
               </Button>
             </form>
-
-            <div className="mt-8 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-              <p className="text-xs font-semibold">Akun demo (development)</p>
-              <div className="mt-3 space-y-1">
-                {demoUsers.slice(0, 3).map((user) => (
-                  <button
-                    key={user.email}
-                    type="button"
-                    onClick={() => {
-                      setEmail(user.email);
-                      setPassword("pustakamaya-demo");
-                    }}
-                    className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    <span className="truncate text-muted-foreground">
-                      {user.email}
-                    </span>
-                    <span className="ml-2 shrink-0 text-muted-foreground/80">
-                      {roleLabels[user.role]}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
 
             <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
               Akses diberikan berdasarkan peran dan izin. Aktivitas sensitif

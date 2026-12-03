@@ -53,13 +53,6 @@ export const rolePermissions: Record<Role, Permission[]> = {
   member: ["portal.self", "catalog.read"],
 };
 
-export const demoUsers = [
-  { email: "admin@pustakamaya.id", name: "Aditya Rahman", role: ROLES.ADMIN, passwordEnv: "AUTH_ADMIN_PASSWORD" },
-  { email: "sirkulasi@pustakamaya.id", name: "Nadia Pratama", role: ROLES.CIRCULATION, passwordEnv: "AUTH_CIRCULATION_PASSWORD" },
-  { email: "katalog@pustakamaya.id", name: "Raka Wijaya", role: ROLES.CATALOGER, passwordEnv: "AUTH_CATALOGER_PASSWORD" },
-  { email: "anggota@pustakamaya.id", name: "Nadia Putri", role: ROLES.MEMBER, passwordEnv: "AUTH_MEMBER_PASSWORD" },
-] as const;
-
 export function hasPermission(role: Role, permission: Permission) {
   return rolePermissions[role]?.includes(permission) ?? false;
 }

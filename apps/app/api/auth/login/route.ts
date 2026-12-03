@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     if (!blocked.allowed) return tooManyAttempts(blocked.retryAfterSeconds);
   }
 
-  const user = authenticate(email, password);
+  const user = await authenticate(email, password);
   if (!user) {
     // Hanya percobaan gagal yang dihitung agar pengguna sah tidak pernah kena batas.
     let retryAfterSeconds = 0;

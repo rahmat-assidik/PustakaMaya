@@ -70,12 +70,7 @@ const auditColumns: TableColumn[] = [
   { key: "hasil", label: "Hasil", status: true },
 ];
 
-const supplierRows: DataRow[] = [
-  { pemasok: "Penerbit Gramedia", kontak: "pengadaan@gramedia.id", kategori: "Buku umum", pesananAktif: "3", status: "Aktif" },
-  { pemasok: "Pustaka Jaya", kontak: "mitra@pustakajaya.co.id", kategori: "Sastra & pendidikan", pesananAktif: "1", status: "Aktif" },
-  { pemasok: "Mitra Edukasi", kontak: "sales@mitraedu.id", kategori: "Referensi sekolah", pesananAktif: "2", status: "Aktif" },
-  { pemasok: "Bintang Pustaka", kontak: "info@bintangpustaka.id", kategori: "Buku anak", pesananAktif: "0", status: "Aktif" },
-];
+const supplierRows: DataRow[] = [];
 const supplierColumns: TableColumn[] = [
   { key: "pemasok", label: "Nama pemasok" },
   { key: "kontak", label: "Kontak", muted: true },
@@ -83,11 +78,7 @@ const supplierColumns: TableColumn[] = [
   { key: "pesananAktif", label: "Pesanan aktif" },
   { key: "status", label: "Status", status: true },
 ];
-const receivingRows: DataRow[] = [
-  { penerimaan: "RCV-2026-0038", pesanan: "PO-2026-0083", pemasok: "Mitra Edukasi", diterima: "16 Nov 2026", eksemplar: "12 dari 20", status: "Parsial" },
-  { penerimaan: "RCV-2026-0036", pesanan: "PO-2026-0079", pemasok: "Penerbit Gramedia", diterima: "14 Nov 2026", eksemplar: "24 dari 24", status: "Diterima" },
-  { penerimaan: "RCV-2026-0032", pesanan: "PO-2026-0074", pemasok: "Bintang Pustaka", diterima: "10 Nov 2026", eksemplar: "40 dari 40", status: "Diterima" },
-];
+const receivingRows: DataRow[] = [];
 const receivingColumns: TableColumn[] = [
   { key: "penerimaan", label: "Nomor penerimaan" },
   { key: "pesanan", label: "Nomor pesanan", muted: true },
@@ -107,28 +98,7 @@ function PageNote({ children }: { children: React.ReactNode }) {
 }
 
 export function AcquisitionsPage() {
-  const [rows, setRows] = useState(acquisitionsData);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [orderName, setOrderName] = useState("");
-
-  function addOrder(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!orderName.trim()) return;
-    setRows([
-      {
-        nomor: `PO-2026-${String(92 + rows.length - acquisitionsData.length).padStart(4, "0")}`,
-        pesanan: orderName.trim(),
-        pemasok: "Belum dipilih",
-        tanggal: "20 Nov 2026",
-        item: "Belum ditentukan",
-        nilai: "—",
-        status: "Draft",
-      },
-      ...rows,
-    ]);
-    setOrderName("");
-    setDialogOpen(false);
-  }
+  const rows: DataRow[] = [];
 
   return (
     <div className="space-y-6">
@@ -137,17 +107,14 @@ export function AcquisitionsPage() {
         title="Pengadaan & penerimaan"
         description="Kelola usulan, pesanan pemasok, penerimaan koleksi, dan nilai pengeluaran."
         action={
-          <>
-            <Button variant="outline" className="h-9 gap-2"><ArrowDownToLine aria-hidden="true" className="size-4" />Ekspor</Button>
-            <Button className="h-9 gap-2" onClick={() => setDialogOpen(true)}><Plus aria-hidden="true" className="size-4" />Buat pesanan</Button>
-          </>
+          <Button variant="outline" className="h-9 gap-2" disabled><ArrowDownToLine aria-hidden="true" className="size-4" />Ekspor belum tersedia</Button>
         }
       />
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard label="Belanja tahun berjalan" value="Rp184,6 jt" detail="dari pagu Rp240 jt" icon={ShoppingBasket} tint="blue" />
-        <MetricCard label="Pesanan aktif" value="8" detail="2 menunggu persetujuan" icon={FileCheck2} tint="violet" />
-        <MetricCard label="Menunggu diterima" value="92" detail="eksemplar dari 4 pesanan" icon={Clock3} tint="orange" />
-        <MetricCard label="Penerimaan bulan ini" value="286" detail="eksemplar koleksi" icon={BookCopy} tint="green" />
+        <MetricCard label="Belanja tahun berjalan" value="—" detail="Belum terhubung" icon={ShoppingBasket} tint="blue" />
+        <MetricCard label="Pesanan aktif" value="—" detail="Belum terhubung" icon={FileCheck2} tint="violet" />
+        <MetricCard label="Menunggu diterima" value="—" detail="Belum terhubung" icon={Clock3} tint="orange" />
+        <MetricCard label="Penerimaan bulan ini" value="—" detail="Belum terhubung" icon={BookCopy} tint="green" />
       </section>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.75fr)]">
         <Card className="gap-0 overflow-hidden border-border/80 shadow-none">
@@ -189,20 +156,7 @@ export function AcquisitionsPage() {
               <p className="text-xs text-muted-foreground">Pesanan aktif menurut tahap proses</p>
             </CardHeader>
             <CardContent className="space-y-4 px-5 pb-5">
-              {[
-                ["Menunggu persetujuan", "2 pesanan", 22],
-                ["Dipesan ke pemasok", "3 pesanan", 46],
-                ["Penerimaan parsial", "2 pesanan", 66],
-                ["Selesai diterima", "1 pesanan", 84],
-              ].map(([label, count, progress]) => (
-                <div key={label}>
-                  <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-medium">{label}</span>
-                    <span className="text-muted-foreground">{count}</span>
-                  </div>
-                  <Progress value={Number(progress)} className="h-1.5" />
-                </div>
-              ))}
+              <p className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-sm text-muted-foreground">Data alur pengadaan belum terhubung.</p>
             </CardContent>
           </Card>
           <Card className="gap-0 border-border/80 shadow-none">
@@ -217,59 +171,15 @@ export function AcquisitionsPage() {
           </Card>
         </div>
       </div>
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Buat pesanan pengadaan</DialogTitle>
-            <DialogDescription>Mulai dari nama kebutuhan; detail pemasok dan anggaran dapat dilengkapi berikutnya.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={addOrder} className="space-y-4">
-            <label className="block space-y-1.5">
-              <span className="text-xs font-medium">Nama pesanan</span>
-              <Input value={orderName} onChange={(event) => setOrderName(event.target.value)} placeholder="Contoh: Pengayaan koleksi sains" required />
-            </label>
-            <PageNote>Pesanan baru hanya ditambahkan pada tampilan pratinjau ini.</PageNote>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Batal</Button>
-              <Button type="submit">Buat draft</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
 
 export function InventoryPage() {
-  const [rows, setRows] = useState(inventoryData);
+  const rows: DataRow[] = [];
   const [barcode, setBarcode] = useState("");
   const [condition, setCondition] = useState("Ditemukan");
-  const [error, setError] = useState("");
-  const [scanned, setScanned] = useState(false);
-  const progressValue = Math.min(100, Math.round((rows.length / 16) * 100));
-
-  function scanItem(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!barcode.trim()) {
-      setError("Masukkan atau pindai barcode terlebih dahulu.");
-      return;
-    }
-    const foundCopy = inventoryData.find((item) => item.barcode === barcode.trim());
-    setRows([
-      {
-        barcode: barcode.trim(),
-        judul: foundCopy?.judul ?? "Belum terdaftar",
-        lokasi: foundCopy?.lokasi ?? "Perlu verifikasi",
-        hasil: condition,
-        pemeriksa: "Aditya Rahman",
-        waktu: new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" }).format(new Date()),
-      },
-      ...rows,
-    ]);
-    setBarcode("");
-    setError("");
-    setScanned(true);
-  }
+  const error = "";
 
   return (
     <div className="space-y-6">
@@ -279,30 +189,20 @@ export function InventoryPage() {
         description="Pindai eksemplar per cabang dan lokasi, lalu tinjau perbedaan sebelum menyetujui hasil."
         action={
           <>
-            <CsvExportButton rows={rows} filename="hasil-stock-opname.csv" />
-            <Button variant="outline" className="h-9 gap-2"><History aria-hidden="true" className="size-4" />Riwayat sesi</Button>
+            <Button variant="outline" className="h-9 gap-2" disabled><History aria-hidden="true" className="size-4" />Riwayat belum tersedia</Button>
           </>
         }
       />
-      {scanned ? <PageNote>Hasil pemindaian ditambahkan ke pratinjau lokal dan belum disimpan ke database.</PageNote> : null}
+      <PageNote>Data inventaris belum terhubung ke backend.</PageNote>
       <Card className="gap-0 overflow-hidden border-border/80 shadow-none">
         <div className="grid md:grid-cols-[1.2fr_0.8fr]">
           <div className="p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge status="Berjalan" />
-              <span className="text-xs text-muted-foreground">Sesi INV-2026-011 · 20 Nov 2026</span>
+              <StatusBadge status="Belum tersedia" />
             </div>
-            <h2 className="mt-3 text-lg font-semibold tracking-tight">Rak umum · Cabang Banyuwangi</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Sesi dibuka oleh Aditya Rahman. Hasil perbedaan memerlukan pemeriksaan kedua.</p>
-            <div className="mt-5 flex items-center justify-between text-xs">
-              <span className="font-medium">Kemajuan pemindaian</span>
-              <span className="tabular-nums text-muted-foreground">{rows.length} dari 16 eksemplar</span>
-            </div>
-            <Progress value={progressValue} className="mt-2 h-2" />
-            <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
-              <span className="rounded-full bg-secondary/20 px-2.5 py-1 font-medium text-secondary-foreground">Ditemukan 3</span>
-              <span className="rounded-full bg-accent/15 px-2.5 py-1 font-medium text-accent-foreground">Perlu tindak lanjut 3</span>
-            </div>
+            <h2 className="mt-3 text-lg font-semibold tracking-tight">Sesi stock opname</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Data sesi dan kemajuan pemeriksaan akan tampil setelah backend inventaris tersedia.</p>
+            <div className="mt-5"><Progress value={0} className="h-2" /></div>
           </div>
           <div className="border-t border-border/70 bg-muted/25 p-5 md:border-t-0 md:border-l sm:p-6">
             <div className="flex items-start gap-3">
@@ -313,21 +213,7 @@ export function InventoryPage() {
               </div>
             </div>
             <div className="mt-4 space-y-2">
-              {[
-                ["Pindai", "Catat lokasi dan kondisi aktual", "Selesai"],
-                ["Tinjau perbedaan", "Petugas kedua memverifikasi", "Berjalan"],
-                ["Setujui sesi", "Perubahan dicatat ke riwayat", "Menunggu"],
-              ].map(([label, description, status]) => (
-                <div key={label} className="flex items-center gap-3 rounded-lg border border-border/70 bg-background/80 p-2.5">
-                  <span className={`flex size-6 items-center justify-center rounded-full ${status === "Selesai" ? "bg-secondary/20 text-secondary-foreground" : status === "Berjalan" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
-                    {status === "Selesai" ? <Check aria-hidden="true" className="size-3.5" /> : <span className="size-1.5 rounded-full bg-current" />}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium">{label}</p>
-                    <p className="mt-0.5 text-[10px] text-muted-foreground">{description}</p>
-                  </div>
-                </div>
-              ))}
+              <p className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-sm text-muted-foreground">Alur pemeriksaan belum tersedia.</p>
             </div>
           </div>
         </div>
@@ -340,7 +226,7 @@ export function InventoryPage() {
             <p className="mt-1 text-xs text-muted-foreground">Input barcode lalu catat hasil pemeriksaan fisik.</p>
           </CardHeader>
           <CardContent className="p-5">
-            <form onSubmit={scanItem} className="space-y-4">
+            <form onSubmit={(event) => event.preventDefault()} className="space-y-4">
               <label className="block space-y-1.5">
                 <span className="text-xs font-medium">Barcode eksemplar</span>
                 <span className="relative block">
@@ -358,9 +244,9 @@ export function InventoryPage() {
                 </Select>
               </label>
               {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
-              <Button type="submit" className="h-10 w-full gap-2"><ScanLine aria-hidden="true" className="size-4" />Catat pemindaian</Button>
+              <Button type="button" disabled className="h-10 w-full gap-2"><ScanLine aria-hidden="true" className="size-4" />Backend diperlukan</Button>
             </form>
-            <PageNote>Formulir ini bekerja sebagai demonstrasi antarmuka. Hasil pemindaian hanya tersimpan di state browser.</PageNote>
+            <PageNote>Pencatatan pemindaian memerlukan backend inventaris.</PageNote>
           </CardContent>
         </Card>
 
@@ -378,15 +264,7 @@ export function InventoryPage() {
   );
 }
 
-const reportRows: DataRow[] = [
-  { laporan: "Sirkulasi harian", cakupan: "Pinjam, kembali, perpanjang", diperbarui: "Hari ini · 10.00", format: "CSV / XLSX", status: "Siap" },
-  { laporan: "Koleksi & ketersediaan", cakupan: "Kategori, status, lokasi", diperbarui: "Hari ini · 09.30", format: "CSV", status: "Siap" },
-  { laporan: "Keanggotaan", cakupan: "Aktif, kedaluwarsa, pertumbuhan", diperbarui: "Kemarin · 18.00", format: "CSV / XLSX", status: "Siap" },
-  { laporan: "Denda & pembayaran", cakupan: "Tagihan, pembayaran, saldo", diperbarui: "Hari ini · 09.45", format: "CSV", status: "Siap" },
-  { laporan: "Pengadaan & penerimaan", cakupan: "Pesanan dan nilai pengeluaran", diperbarui: "Kemarin · 17.30", format: "CSV / XLSX", status: "Siap" },
-  { laporan: "Hasil stock opname", cakupan: "Temuan dan selisih inventaris", diperbarui: "20 Nov 2026", format: "CSV", status: "Siap" },
-  { laporan: "Audit aktivitas", cakupan: "Aksi pengguna dan perubahan data", diperbarui: "Hari ini · 09.42", format: "CSV", status: "Siap" },
-];
+const reportRows: DataRow[] = [];
 const reportColumns: TableColumn[] = [
   { key: "laporan", label: "Nama laporan" },
   { key: "cakupan", label: "Cakupan", muted: true },
@@ -396,31 +274,7 @@ const reportColumns: TableColumn[] = [
 ];
 
 function ReportBars() {
-  const data = [
-    { month: "Jun", count: 150 },
-    { month: "Jul", count: 183 },
-    { month: "Agu", count: 164 },
-    { month: "Sep", count: 210 },
-    { month: "Okt", count: 194 },
-    { month: "Nov", count: 238 },
-  ];
-
-  return (
-    <div className="flex h-[180px] items-end justify-between gap-3 border-b border-border/70 px-2">
-      {data.map(({ month, count }, index) => (
-        <div key={month} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-          <span className="text-[10px] font-medium tabular-nums text-muted-foreground">{count}</span>
-          <div className="flex h-[132px] w-full items-end justify-center">
-            <div
-              className={`w-full max-w-9 rounded-t-md ${index === data.length - 1 ? "bg-primary" : "bg-primary/15 dark:bg-primary/25"}`}
-              style={{ height: `${(count / 250) * 100}%` }}
-            />
-          </div>
-          <span className="pb-2 text-[10px] text-muted-foreground">{month}</span>
-        </div>
-      ))}
-    </div>
-  );
+  return <div className="flex h-[180px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">Laporan belum terhubung ke data.</div>;
 }
 
 export function ReportsPage() {
