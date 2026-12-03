@@ -12,7 +12,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { roleLabels, demoUsers } from "@/lib/rbac";
+import { roleLabels, demoUsers, canAccessPath } from "@/lib/rbac";
+
+function waitLabel(retryAfterSeconds: number) {
+  if (!Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) return "beberapa saat";
+  const minutes = Math.ceil(retryAfterSeconds / 60);
+  if (minutes <= 1) return "kurang dari 1 menit";
+  return `${minutes} menit`;
+}
 
 export function LoginForm() {
   const router = useRouter();
@@ -38,14 +45,29 @@ export function LoginForm() {
       });
       const result = await response.json();
       if (!response.ok) {
-        setError(result.error ?? "Masuk gagal. Silakan coba lagi.");
-        setLoading(false);
+        const retryAfter = Number(response.headers.get("Retry-After"));
+        setError(
+          response.status === 429
+            ? `Terlalu banyak percobaan masuk. Coba lagi dalam ${waitLabel(retryAfter)}.`
+            : (result.error ?? "Masuk gagal. Silakan coba lagi."),
+        );
         return;
       }
-      router.push(result.user.role === "member" ? "/portal" : "/");
+      const fallback = result.user.role === "member" ? "/portal" : "/";
+      const next = new URLSearchParams(window.location.search).get("next");
+      const isSafe =
+        next && next.startsWith("/") && !next.startsWith("//") && canAccessPath(result.user.role, next);
+      // Halaman masuk dipakai ulang setelah logout, jadi kredensial tidak boleh
+      // tertinggal di formulir.
+      setEmail("");
+      setPassword("");
+      router.push(isSafe ? next : fallback);
       router.refresh();
     } catch {
       setError("Tidak dapat menghubungi server. Periksa koneksi Anda.");
+    } finally {
+      // Halaman masuk dipakai ulang setelah logout, jadi status memuat harus
+      // selalu dikembalikan agar formulir tidak terkunci.
       setLoading(false);
     }
   }
