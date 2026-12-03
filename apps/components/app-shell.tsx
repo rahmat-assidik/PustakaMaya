@@ -15,6 +15,8 @@ import {
   Command,
   CreditCard,
   LayoutDashboard,
+  Loader2,
+  LogOut,
   Menu,
   Search,
   Settings2,
@@ -23,7 +25,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AccountMenu, useLogout } from "@/components/account-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -162,7 +164,9 @@ function NavGroups({
   );
 }
 
-function SidebarFooter() {
+function SidebarFooter({ user }: { user: { email: string; name: string; role: Role } }) {
+  const { logout, loggingOut } = useLogout();
+
   return (
     <div className="mt-auto">
       <div className="rounded-xl border border-sidebar-border bg-sidebar-accent/70 p-3.5">
@@ -173,15 +177,33 @@ function SidebarFooter() {
           <span className="text-xs font-semibold">Ruang kerja aman</span>
         </div>
         <p className="text-[11px] leading-4 text-sidebar-foreground/80">
+          {user.name} · {roleLabels[user.role]}
+        </p>
+        <p className="mt-1.5 text-[11px] leading-4 text-sidebar-foreground/60">
           Aktivitas sensitif tercatat dalam jejak audit.
         </p>
-        <Link
-          href="/administration"
-          className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-sidebar-primary hover:underline"
-        >
-          Lihat pengaturan
-          <ArrowUpRight aria-hidden="true" className="size-3" />
-        </Link>
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <Link
+            href="/administration"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-sidebar-primary hover:underline"
+          >
+            Lihat pengaturan
+            <ArrowUpRight aria-hidden="true" className="size-3" />
+          </Link>
+          <button
+            type="button"
+            disabled={loggingOut}
+            onClick={() => void logout()}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-sidebar-foreground/70 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none disabled:opacity-60"
+          >
+            {loggingOut ? (
+              <Loader2 aria-hidden="true" className="size-3 animate-spin" />
+            ) : (
+              <LogOut aria-hidden="true" className="size-3" />
+            )}
+            {loggingOut ? "Keluar..." : "Keluar"}
+          </button>
+        </div>
       </div>
       <p className="mt-4 px-1 text-[10px] text-sidebar-foreground/70">
         PustakaMaya <span className="tabular-nums">v0.1.0</span>
@@ -262,7 +284,7 @@ function SearchDialog({
   );
 }
 
-export function AppShell({ children, user }: { children: React.ReactNode; user: { name: string; role: Role } }) {
+export function AppShell({ children, user }: { children: React.ReactNode; user: { email: string; name: string; role: Role } }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -297,7 +319,7 @@ export function AppShell({ children, user }: { children: React.ReactNode; user: 
           <NavGroups pathname={pathname} role={user.role} />
         </div>
         <div className="mt-5 px-1">
-          <SidebarFooter />
+          <SidebarFooter user={user} />
         </div>
       </aside>
 
@@ -332,7 +354,7 @@ export function AppShell({ children, user }: { children: React.ReactNode; user: 
                       onNavigate={() => setMobileOpen(false)}
                     />
                     <div className="mt-auto pt-6">
-                      <SidebarFooter />
+                      <SidebarFooter user={user} />
                     </div>
                   </div>
                 </SheetContent>
@@ -390,17 +412,7 @@ export function AppShell({ children, user }: { children: React.ReactNode; user: 
                 <span className="absolute top-2 right-2 size-1.5 rounded-full bg-accent ring-2 ring-background" />
               </Button>
               <Separator orientation="vertical" className="mx-1 hidden h-7 sm:block" />
-              <div className="hidden items-center gap-2.5 sm:flex">
-                <Avatar className="size-8 border border-border">
-                  <AvatarFallback className="bg-secondary/25 text-[11px] font-semibold text-secondary-foreground">
-                    AR
-                  </AvatarFallback>
-                </Avatar>
-                <div className="hidden leading-tight lg:block">
-                  <p className="text-xs font-semibold">{user.name}</p>
-                  <p className="mt-1 text-[10px] text-muted-foreground">{roleLabels[user.role]}</p>
-                </div>
-              </div>
+              <AccountMenu user={user} />
             </div>
           </div>
           <div className="flex h-8 items-center justify-between border-t border-border/50 bg-muted/25 px-4 sm:px-6 lg:px-8">

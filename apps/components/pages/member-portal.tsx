@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { DataTable, type DataRow, type TableColumn } from "@/components/data-table";
+import { AccountMenu, initialsOf, type AccountUser } from "@/components/account-menu";
 import { StatusBadge } from "@/components/status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -22,38 +23,42 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { loansData, reservationsData } from "@/lib/library-data";
+import { loansData, membersData, reservationsData } from "@/lib/library-data";
 
-const memberLoans: DataRow[] = loansData
-  .filter((loan) => loan.anggota.startsWith("Nadia Putri"))
-  .concat([
-    {
-      transaksi: "TRX-2026-08064",
-      anggota: "Nadia Putri · PM-240981",
-      judul: "Pulang",
-      dipinjam: "09 Nov 2026",
-      jatuhTempo: "23 Nov 2026",
-      status: "Berjalan",
-    },
-  ]);
+function loansOf(name: string): DataRow[] {
+  return loansData
+    .filter((loan) => loan.anggota.startsWith(name))
+    .concat([
+      {
+        transaksi: "TRX-2026-08064",
+        anggota: name,
+        judul: "Pulang",
+        dipinjam: "09 Nov 2026",
+        jatuhTempo: "23 Nov 2026",
+        status: "Berjalan",
+      },
+    ]);
+}
 const loanColumns: TableColumn[] = [
   { key: "judul", label: "Judul" },
   { key: "dipinjam", label: "Tanggal pinjam", muted: true },
   { key: "jatuhTempo", label: "Jatuh tempo" },
   { key: "status", label: "Status", status: true },
 ];
-const memberReservations: DataRow[] = reservationsData
-  .filter((reservation) => reservation.anggota === "Nadia Putri")
-  .concat([
-    {
-      antrean: "RSV-00916",
-      anggota: "Nadia Putri",
-      judul: "Filosofi Teras",
-      dibuat: "17 Nov 2026",
-      berlaku: "23 Nov 2026",
-      status: "Siap diambil",
-    },
-  ]);
+function reservationsOf(name: string): DataRow[] {
+  return reservationsData
+    .filter((reservation) => reservation.anggota === name)
+    .concat([
+      {
+        antrean: "RSV-00916",
+        anggota: name,
+        judul: "Filosofi Teras",
+        dibuat: "17 Nov 2026",
+        berlaku: "23 Nov 2026",
+        status: "Siap diambil",
+      },
+    ]);
+}
 const reservationColumns: TableColumn[] = [
   { key: "judul", label: "Judul" },
   { key: "dibuat", label: "Tanggal reservasi", muted: true },
@@ -66,8 +71,12 @@ const catalogSamples = [
   { title: "Bumi Manusia", author: "Pramoedya A. Toer", type: "Sastra klasik", available: "7 tersedia" },
 ];
 
-export default function MemberPortalPage() {
+export default function MemberPortalPage({ user }: { user: AccountUser }) {
   const [query, setQuery] = useState("");
+  const firstName = user.name.split(/\s+/)[0] ?? user.name;
+  const member = membersData.find((row) => row.nama === user.name);
+  const memberLoans = useMemo(() => loansOf(user.name), [user.name]);
+  const memberReservations = useMemo(() => reservationsOf(user.name), [user.name]);
   const visibleCatalog = useMemo(
     () =>
       catalogSamples.filter((book) =>
@@ -104,10 +113,7 @@ export default function MemberPortalPage() {
               <Bell aria-hidden="true" className="size-4" />
               <span className="absolute top-2 right-2 size-1.5 rounded-full bg-primary ring-2 ring-background" />
             </Button>
-            <Avatar className="size-8 border border-border">
-              <AvatarFallback className="bg-secondary/25 text-[11px] font-semibold text-secondary-foreground">NP</AvatarFallback>
-            </Avatar>
-            <span className="hidden text-xs font-medium sm:block">Nadia Putri</span>
+            <AccountMenu user={user} />
           </div>
         </div>
       </header>
@@ -117,7 +123,6 @@ export default function MemberPortalPage() {
           <span>Portal anggota</span>
           <span aria-hidden="true">/</span>
           <span className="font-medium text-foreground">Ringkasan saya</span>
-          <Badge variant="outline" className="ml-auto rounded-full border-accent/40 bg-accent/10 text-[10px] text-accent-foreground">Pratinjau</Badge>
         </div>
 
         <section className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
@@ -130,7 +135,7 @@ export default function MemberPortalPage() {
                 Selamat datang kembali
               </div>
               <h1 className="max-w-2xl text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
-                Halo, Nadia. <span className="text-sidebar-primary">Ada cerita baru</span> yang menunggu Anda.
+                Halo, {firstName}. <span className="text-sidebar-primary">Ada cerita baru</span> yang menunggu Anda.
               </h1>
               <p className="mt-3 max-w-xl text-sm leading-6 text-sidebar-foreground/80">
                 Pantau pinjaman, kelola reservasi, dan temukan koleksi untuk bacaan berikutnya.
@@ -157,16 +162,16 @@ export default function MemberPortalPage() {
               <div className="rounded-xl border border-border/70 bg-muted/35 p-4">
                 <div className="flex items-center gap-3">
                   <Avatar className="size-11 border border-border">
-                    <AvatarFallback className="bg-primary/10 font-semibold text-primary">NP</AvatarFallback>
+                    <AvatarFallback className="bg-primary/10 font-semibold text-primary">{initialsOf(user.name)}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-sm font-semibold">Nadia Putri</p>
-                    <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">PM-240981</p>
+                    <p className="text-sm font-semibold">{user.name}</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">{member?.nomor ?? "—"}</p>
                   </div>
-                  <StatusBadge status="Aktif" />
+                  <StatusBadge status={String(member?.status ?? "Aktif")} />
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border/70 pt-3 text-xs">
-                  <div><p className="text-muted-foreground">Jenis anggota</p><p className="mt-1 font-medium">Mahasiswa</p></div>
+                  <div><p className="text-muted-foreground">Jenis anggota</p><p className="mt-1 font-medium">{member?.kategori ?? "Umum"}</p></div>
                   <div><p className="text-muted-foreground">Berlaku hingga</p><p className="mt-1 font-medium">30 Jun 2027</p></div>
                 </div>
               </div>
@@ -278,15 +283,11 @@ export default function MemberPortalPage() {
         </section>
 
         <footer id="bantuan" className="flex flex-col gap-3 border-t border-border/70 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>Data keanggotaan Anda bersifat pribadi dan hanya ditampilkan setelah autentikasi.</p>
-          <a href="mailto:layanan@pustakamaya.id" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+          <p>Data keanggotaan Anda bersifat pribadi dan hanya ditampilkan setelah autentikasi.</p>          <a href="mailto:layanan@pustakamaya.id" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
             Hubungi pustakawan <ArrowRight aria-hidden="true" className="size-3.5" />
           </a>
         </footer>
       </main>
-      <div className="fixed right-4 bottom-4 z-10 rounded-full border border-border bg-background/90 px-3 py-1.5 text-[10px] text-muted-foreground shadow-sm backdrop-blur">
-        Demo · autentikasi belum diaktifkan
-      </div>
     </div>
   );
 }
