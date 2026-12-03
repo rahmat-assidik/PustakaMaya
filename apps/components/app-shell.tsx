@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { roleLabels, hasPermission, type Permission, type Role } from "@/lib/rbac";
 import {
   Select,
   SelectContent,
@@ -50,33 +51,33 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-type NavItem = { label: string; href: string; icon: LucideIcon };
+type NavItem = { label: string; href: string; icon: LucideIcon; permission: Permission };
 type NavGroup = { label: string; items: NavItem[] };
 
 const navGroups: NavGroup[] = [
   {
     label: "RINGKASAN",
-    items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard }],
+    items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard, permission: "dashboard.read" }],
   },
   {
     label: "OPERASIONAL",
     items: [
-      { label: "Sirkulasi", href: "/circulation", icon: BookOpen },
-      { label: "Anggota", href: "/members", icon: UsersRound },
-      { label: "Katalog", href: "/catalog", icon: BookCopy },
-      { label: "Pengadaan", href: "/acquisitions", icon: ShoppingBasket },
-      { label: "Inventaris", href: "/inventory", icon: Archive },
+      { label: "Sirkulasi", href: "/circulation", icon: BookOpen, permission: "circulation.read" },
+      { label: "Anggota", href: "/members", icon: UsersRound, permission: "members.read" },
+      { label: "Katalog", href: "/catalog", icon: BookCopy, permission: "catalog.read" },
+      { label: "Pengadaan", href: "/acquisitions", icon: ShoppingBasket, permission: "acquisitions.read" },
+      { label: "Inventaris", href: "/inventory", icon: Archive, permission: "inventory.read" },
     ],
   },
   {
     label: "INSIGHT",
-    items: [{ label: "Laporan", href: "/reports", icon: ChartNoAxesCombined }],
+    items: [{ label: "Laporan", href: "/reports", icon: ChartNoAxesCombined, permission: "reports.read" }],
   },
   {
     label: "PENGELOLAAN",
     items: [
-      { label: "Administrasi", href: "/administration", icon: Settings2 },
-      { label: "Portal anggota", href: "/portal", icon: UsersRound },
+      { label: "Administrasi", href: "/administration", icon: Settings2, permission: "settings.manage" },
+      { label: "Portal anggota", href: "/portal", icon: UsersRound, permission: "portal.self" },
     ],
   },
 ];
@@ -111,20 +112,24 @@ function BrandMark({ sidebar = false }: { sidebar?: boolean }) {
 
 function NavGroups({
   pathname,
+  role,
   onNavigate,
 }: {
   pathname: string;
+  role: Role;
   onNavigate?: () => void;
 }) {
   return (
     <nav aria-label="Navigasi utama" className="space-y-6">
-      {navGroups.map((group) => (
-        <div key={group.label}>
+      {navGroups.map((group) => {
+        const visibleItems = group.items.filter((item) => hasPermission(role, item.permission));
+        if (visibleItems.length === 0) return null;
+        return <div key={group.label}>
           <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.14em] text-sidebar-foreground/70">
             {group.label}
           </p>
           <div className="space-y-1">
-            {group.items.map(({ href, label, icon: Icon }) => {
+            {visibleItems.map(({ href, label, icon: Icon }) => {
               const active = isActive(pathname, href);
               return (
                 <Link
@@ -151,8 +156,8 @@ function NavGroups({
               );
             })}
           </div>
-        </div>
-      ))}
+        </div>;
+      })}
     </nav>
   );
 }
@@ -257,7 +262,7 @@ function SearchDialog({
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children, user }: { children: React.ReactNode; user: { name: string; role: Role } }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -289,7 +294,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <BrandMark sidebar />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-1 scrollbar-hidden">
-          <NavGroups pathname={pathname} />
+          <NavGroups pathname={pathname} role={user.role} />
         </div>
         <div className="mt-5 px-1">
           <SidebarFooter />
@@ -323,6 +328,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 scrollbar-hidden">
                     <NavGroups
                       pathname={pathname}
+                      role={user.role}
                       onNavigate={() => setMobileOpen(false)}
                     />
                     <div className="mt-auto pt-6">
@@ -391,8 +397,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="hidden leading-tight lg:block">
-                  <p className="text-xs font-semibold">Aditya Rahman</p>
-                  <p className="mt-1 text-[10px] text-muted-foreground">Administrator</p>
+                  <p className="text-xs font-semibold">{user.name}</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground">{roleLabels[user.role]}</p>
                 </div>
               </div>
             </div>

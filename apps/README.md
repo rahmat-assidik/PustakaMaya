@@ -42,4 +42,10 @@ Antarmuka menggunakan shadcn/ui, Tailwind CSS 4, dan font Geist. Halaman yang te
 
 Komponen shadcn/ui tambahan dapat dibuat dari direktori aplikasi dengan `npx shadcn add <nama-komponen>`.
 
-**Catatan:** halaman saat ini menggunakan data contoh. Beberapa formulir hanya mengubah pratinjau lokal dan belum menulis ke PostgreSQL; portal anggota juga belum memiliki autentikasi. Jangan gunakan data pratinjau sebagai catatan operasional.
+### Autentikasi dan RBAC
+
+Aplikasi memiliki fondasi RBAC server-side untuk peran administrator, kepala perpustakaan, petugas sirkulasi, kataloger, pengadaan, auditor, dan anggota. Semua halaman workspace memerlukan sesi; middleware juga menolak rute yang tidak sesuai izin dan mengarahkan ke `/403`.
+
+Untuk development, salin `.env.example` ke `.env.local`. Akun demo menggunakan password `pustakamaya-demo` (ubah semua password sebelum deployment). Cookie sesi ditandatangani dengan HMAC SHA-256 menggunakan `AUTH_SESSION_SECRET`; production menolak berjalan tanpa secret tersebut. Sebelum produksi, ganti akun demo dengan penyedia autentikasi dan session store persisten, lalu tambahkan rate limiting, password hashing, CSRF protection, dan audit log.
+
+**Catatan:** halaman saat ini menggunakan data contoh. Beberapa formulir hanya mengubah pratinjau lokal dan belum menulis ke PostgreSQL. Jangan gunakan data pratinjau sebagai catatan operasional.
