@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { canAccessPath } from "@/lib/rbac";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
-export async function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   if (pathname === "/login" || pathname === "/403" || pathname.startsWith("/api/auth") || pathname.startsWith("/_next") || pathname.includes(".")) return NextResponse.next();
   const user = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
