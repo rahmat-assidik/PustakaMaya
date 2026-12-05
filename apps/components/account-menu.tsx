@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, Loader2, LogOut, Settings2, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -26,7 +25,6 @@ export function initialsOf(name: string) {
 }
 
 export function useLogout() {
-  const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function logout() {
@@ -37,13 +35,8 @@ export function useLogout() {
     } catch {
       // Sesi tetap dihapus di server bila permintaan sampai; kegagalan jaringan
       // ditangani dengan mengarahkan ulang ke halaman masuk di bawah.
-    } finally {
-      // Rute bisa dipakai ulang setelah navigasi, jadi flag wajib direset di sini
-      // agar tombol tidak tertinggal dalam keadaan memuat.
-      setLoggingOut(false);
     }
-    router.replace("/login");
-    router.refresh();
+    window.location.replace("/login");
   }
 
   return { logout, loggingOut };

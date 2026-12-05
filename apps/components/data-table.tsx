@@ -27,6 +27,7 @@ type DataTableProps = {
   columns: TableColumn[];
   searchPlaceholder?: string;
   pageSize?: number;
+  actions?: (row: DataRow) => React.ReactNode;
 };
 
 type SortState = { key: string; direction: "asc" | "desc" } | null;
@@ -41,6 +42,7 @@ export function DataTable({
   columns,
   searchPlaceholder = "Cari data...",
   pageSize = 7,
+  actions,
 }: DataTableProps) {
   const [globalFilter, setGlobalFilter] = useState("");
   const [pageIndex, setPageIndex] = useState(0);
@@ -142,6 +144,7 @@ export function DataTable({
                 </TableHead>
               );
             })}
+            {actions && <TableHead className="w-28">Tindakan</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -183,11 +186,12 @@ export function DataTable({
                     </TableCell>
                   );
                 })}
+                {actions && <TableCell className="whitespace-nowrap">{actions(row)}</TableCell>}
               </TableRow>
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-32 text-center">
+              <TableCell colSpan={columns.length + (actions ? 1 : 0)} className="h-32 text-center">
                 <div className="mx-auto flex max-w-xs flex-col items-center gap-1">
                   <p className="text-sm font-medium">Data tidak ditemukan</p>
                   <p className="text-xs text-muted-foreground">

@@ -418,7 +418,7 @@ export function AppShell({ children, user }: { children: React.ReactNode; user: 
           <div className="flex h-8 items-center justify-between border-t border-border/50 bg-muted/25 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
               <span className="size-1.5 rounded-full bg-accent" />
-              Mode pratinjau · data contoh
+              Workspace perpustakaan
             </div>
             <Badge variant="outline" className="h-5 rounded-full border-primary/20 bg-primary/5 px-2 text-[10px] font-medium text-primary">
               <CircleHelp aria-hidden="true" className="mr-1 size-3" />
