@@ -15,11 +15,15 @@ function readHidden(prompt: string): Promise<string> {
   return new Promise((resolve, reject) => {
     let value = "";
     const onData = (chunk: Buffer) => {
-      const char = chunk.toString("utf8");
-      if (char === "\\u0003") { cleanup(); reject(new Error("Cancelled.")); }
-      else if (char === "\\r" || char === "\\n") { cleanup(); output.write("\\n"); resolve(value); }
-      else if (char === "\\u007f") value = value.slice(0, -1);
-      else value += char;
+      for (const byte of chunk) {
+        if (byte === 3) { cleanup(); output.write("\n"); reject(new Error("Cancelled.")); return; }
+        if (byte === 10 || byte === 13) { cleanup(); output.write("\n"); resolve(value); return; }
+        if (byte === 127 || byte === 8) {
+          if (value.length) { value = value.slice(0, -1); output.write("\b \b"); }
+          continue;
+        }
+        if (byte >= 32 && byte <= 126) value += String.fromCharCode(byte);
+      }
     };
     const cleanup = () => { input.off("data", onData); input.setRawMode(false); input.pause(); };
     input.on("data", onData);
